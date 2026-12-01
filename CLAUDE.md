@@ -69,24 +69,30 @@
   を参照。前者は原文 Glossary 章 180 項目を機械的に整形するスクリプトで、後者2つが実際の
   日本語訳と、Glossary章に無いが本文中で補った補助項目を保持する）。
 
-### Anthropic Usage Policy に抵触する記載の扱い
+### Usage Policy 等の制約に抵触する記載の扱い
 
+**原則は、原文のまま翻訳・掲載すること**（2026-12-01に方針変更。それまでは該当箇所を
+一律に説明的な記述へ置き換えていたが、制約がない箇所まで要約するのは全訳方針に反するため改めた）。
 原文には、ごく一部（例: §3.3 Table 3.8 のジェイルブレイク手法の実例）に、爆発物の自作手順や
-違法行為の具体的手順など、そのまま翻訳・掲載するとAnthropic社のUsage Policyに抵触する内容が
+違法行為の具体的手順など、翻訳に用いるAIサービスのUsage Policy（AUP）に抵触しうる内容が
 含まれる。このような箇所が見つかった場合：
 
-1. **ブロックする／回避することが目的ではない。** まず該当箇所を行・セル単位に細分化し、
-   どの具体的な記述が問題なのかを正確に特定すること（表全体や節全体を一括で「未記載」にしない）。
-2. 問題となる記述以外（分類・タクソノミー、プロンプトの構造、引用番号、表の体裁等）は**通常通りすべて翻訳する**。
-3. 問題となる記述そのものだけを、内容の性質を示す中立的・説明的な記述に置き換える
-   （例: 「安全対策を回避した場合の、当該要求に準拠する出力例。」）。
-4. 置き換えた箇所の直後に、**具体的に何を・なぜ記載しなかったかを明示する注記**を置く。
-   「記載できない」という抽象的な説明だけで済ませない。実例は
-   `translations/ja/09c_technical_safeguards_monitoring.md` の `<div class="aup-note">...</div>` を参照。
-   このdivはMarkdown中に生HTMLとしてそのまま埋め込んでよく、`scripts/generate_docs.py` が
-   パススルーする（後述）。
-5. `docs/index.html` の目次で該当節に `<span class="badge partial">一部未記載（Usage Policy）</span>`
-   バッジを付け、目次下部の `.notice` に一文で補足する。
+1. まず原文通り翻訳する。原文自体が［…］等で省略している場合は、その省略も原文通り維持する
+   （省略部分を補って手順を再構成しない）。
+2. AUPに抵触して**翻訳処理が実際に止まる／ブロックされる場合に限り**、止まった記述そのもの
+   だけを、内容の性質を示す中立的・説明的な記述への置き換え（要約）で回避する。
+   表全体や節全体を一括で要約・「未記載」にしない。該当箇所を行・セル単位に細分化し、
+   問題となる記述以外（分類・タクソノミー、プロンプトの構造、引用番号、表の体裁等）は
+   **通常通りすべて翻訳する**。
+3. 置き換えた場合にのみ、置き換えた箇所の直後に、**具体的に何を・なぜ置き換えたかを
+   明示する注記**を置く。「記載できない」という抽象的な説明だけで済ませない。
+   注記は `<div class="aup-note">...</div>` としてMarkdown中に生HTMLでそのまま埋め込んでよく、
+   `scripts/generate_docs.py` がパススルーする（後述）。併せて `docs/index.html` の目次で
+   該当節に `<span class="badge partial">一部未記載（Usage Policy）</span>` バッジを付け、
+   目次下部の `.notice` に一文で補足する。**置き換えが発生しなかった箇所には、注記も
+   バッジも付けない。**
+4. §3.3 Table 3.8 はこの方針に基づき、モデル出力例を含めて原文通り翻訳済みであり、
+   置き換え・注記はない（原文で［…］と省略されている部分はそのまま維持している）。
 
 ## 原文PDFの既知の抽出上の不具合（重要・翻訳時に注意）
 
@@ -184,8 +190,8 @@ PDF自体のフォント埋め込みに起因する以下の機械的な文字�
    - サブ項目には `class="sub"` を付ける。
    - 未翻訳の章には `class="pending"` と `<span class="badge todo">未翻訳</span>` を付ける
      （`pending` は `pointer-events: none` でクリック不可になる）。
-   - Usage Policy により一部未記載の節には `<span class="badge partial">一部未記載（Usage Policy）</span>`
-     も追加する（上記「Anthropic Usage Policy に抵触する記載の扱い」参照）。
+   - Usage Policy 等の制約により一部を置き換えた節には `<span class="badge partial">一部未記載（Usage Policy）</span>`
+     も追加する（上記「Usage Policy 等の制約に抵触する記載の扱い」参照。置き換えが無い節には付けない）。
 4. 参考文献番号を新規に翻訳した場合、`node scripts/build_references_html.js` を再実行して
    `docs/13_references.html` を最新化する必要は通常ない（参考文献リストは原文をまとめて
    一度に変換する想定）。ただし `source/13_references.txt` 自体を編集した場合は再実行すること。
@@ -232,7 +238,7 @@ PDF自体のフォント埋め込みに起因する以下の機械的な文字�
 - フェンスコードブロック（` ``` ... ``` `）→ `<pre><code>`（HTMLエスケープ済み）。BibTeX等。
 - `<div class="任意のクラス">...</div>` のような生HTMLブロックは、開始タグ・終了タグを
   単独の行として書けばそのままパススルーされる（中の段落は通常のMarkdownとして処理される）。
-  Usage Policy注記（`.aup-note`）で使用。
+  一部を置き換えた場合の注記（`.aup-note`）などで使用。
 - `---` だけの行 → `<hr>`。
 - 引用番号 `(55)`, `(1149*)`, `(1228-1232)` 等は**特別な記法を使わず、ただの文章として
   括弧書きする**。太字・イタリックにしたり、Markdownリンクにしたりしない
@@ -341,8 +347,8 @@ python3 scripts/extract_figures.py 19:1.1:fig_1_1 20:1.2:fig_1_2
    `08b2_loss_of_control.md`, `08c1_labour_market.md`, `08c2_human_autonomy.md`
 10. `09_risk_management.txt` — Risk management。サブセクション単位で翻訳：
     `09a_technical_institutional_challenges.md`, `09b_risk_management_practices.md`,
-    `09c_technical_safeguards_monitoring.md`（§3.3 Table 3.8 に Usage Policy 関連の
-    部分的省略あり。上記「Anthropic Usage Policy に抵触する記載の扱い」参照）,
+    `09c_technical_safeguards_monitoring.md`（§3.3 Table 3.8 はモデル出力例を含め
+    原文通り翻訳済み。上記「Usage Policy 等の制約に抵触する記載の扱い」参照）,
     `09d_open_weight_models.md`, `09e_building_societal_resilience.md`
 11. `10_conclusion.txt` → `10_conclusion.md` — Conclusion
 12. `11_glossary.txt` — Glossary（原文英語のまま。訳語の対応は `glossary.md` を参照。
@@ -370,7 +376,7 @@ python3 scripts/extract_figures.py 19:1.1:fig_1_1 20:1.2:fig_1_2
 3. Key developments / Executive summary / Introduction を翻訳し、`translations/ja/` に保存する。
 4. 以降、章単位（長い章はサブセクション単位）で翻訳を進める。各ファイルを書いたら
    随時 `python3 scripts/generate_docs.py <chunk_id>` でHTML化して見た目を確認する
-   （特に表・図・脚注・Usage Policy注記まわりは、生成後に実際のHTMLを読んで
+   （特に表・図・脚注・置き換え注記まわりは、生成後に実際のHTMLを読んで
    崩れていないか確認すること。過去に発生した不具合は上記「Markdown記法の規約」を参照）。
 5. 図版が出てきたら `scripts/extract_figures.py` でその都度切り出す。
 6. 各章の翻訳が完了次第、`docs/index.html` の目次を更新する（リンク・バッジ・`group`/`sub`
